@@ -1,0 +1,21 @@
+krminer-keryx License
+
+Copyright (c) 2026 the KRminer author. All rights reserved.
+
+You may use krminer-keryx to mine on hardware you own or are authorized to use.
+Without written permission you may not modify, reverse engineer, decompile or
+disassemble it, or redistribute, sublicense or sell it.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+Third-party components keep their own licenses: krminer-keryx is based on
+Keryx-Labs/keryx-miner (MIT or Apache License 2.0, see
+third-party/keryx-miner.LICENSE) and its inference crates (ISC, see
+third-party/keryx-inference.LICENSE). keryx-llama.dll is llama.cpp (MIT, see
+third-party/llama-cpp.LICENSE) with keryx-miner's patches. cublas64_12.dll and
+cublasLt64_12.dll are NVIDIA cuBLAS, redistributed under the NVIDIA CUDA Toolkit
+license (third-party/cublas.LICENSE in the release package). The bundled cudarc
+loader keeps its MIT/Apache licenses; the release package's
+LICENSE-third-party.txt lists the other Rust crates.

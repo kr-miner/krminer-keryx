@@ -62,6 +62,26 @@ pool's reason and tries again.
 A TLS pool's certificate is checked. One that does not pass (a self-signed certificate) gets a warning and is
 used unchecked; `--no-strict-ssl` skips the check.
 
+## Mining at your own node
+
+With `-o grpc://HOST:PORT` the miner mines at a keryxd node with no pool, `-o grpc://127.0.0.1:22110` for a
+node on the same machine. Every block pays the address of `-u`. Keep the node on the same machine or network:
+the miner follows its chain block by block.
+
+The chain asks every miner for an escrow key that the wallet of the payout address has authorised:
+
+1. Start the miner once, `krminer-keryx -o grpc://127.0.0.1:22110 -u keryx:ADDRESS.WORKER`. It makes its
+   escrow key, prints it and stops.
+2. Sign for that key with the wallet of ADDRESS: "Authorise a miner" in the wallet, or
+   `keryx-cli delegate-escrow <key> <address>`. The wallet gives a cert of 128 hex characters.
+3. Start the miner again with `--escrow-cert <cert>`. The cert is kept; later starts need neither step.
+
+The key, the cert and the miner's journals are in the folder `node` next to the miner (`--node-dir` names
+another). Keep that folder: a fifth of each block's reward is held in escrow for about 22 hours, and the key
+claims it, which the miner does by itself while it runs. The miner also answers the AI requests the chain
+sends to its key. A request left unanswered, which a miner stopped within minutes of its last block can
+cause, costs part of that escrow.
+
 ## Models
 
 Each GPU mines the largest model its memory holds (`--tier auto`, the default): an 8 GB card mines
@@ -103,10 +123,12 @@ krminer-keryx -o stratum+ssl://POOL:PORT -u keryx:ADDRESS.WORKER [options]
 
 | Option | Meaning |
 |---|---|
-| `-o`, `--url` | Pool URL: `stratum+ssl://POOL:PORT` (TLS) or `stratum+tcp://POOL:PORT` |
+| `-o`, `--url` | Pool URL: `stratum+ssl://POOL:PORT` (TLS) or `stratum+tcp://POOL:PORT`; or `grpc://HOST:PORT`, a node of your own (see [Mining at your own node](#mining-at-your-own-node)) |
 | `-u`, `--user` | `keryx:ADDRESS.WORKER` |
 | `-p`, `--pass` | Pool password (default `x`) |
 | `--no-strict-ssl` | Do not check the certificate of a `stratum+ssl://` pool (see [Pools](#pools)) |
+| `--escrow-cert` | With `-o grpc://`: the cert the payout wallet signed for the miner's escrow key (128 hex characters); kept once given |
+| `--node-dir` | With `-o grpc://`: where the escrow key, the cert and the journals are kept (default `node` next to the miner) |
 | `-d`, `--gpu-list` | GPU IDs in PCI bus order as nvidia-smi shows them, e.g. `0,2` (default: all) |
 | `--tier` | `auto` (default: the largest model each GPU holds) or the highest tier (see [Models](#models)) |
 | `--models-dir` | Where models are stored (default `models` next to the miner) |
@@ -124,8 +146,8 @@ krminer-keryx is free: it takes no fee and has no time limit.
 
 The rigs that run it show on a public rig list, https://keryx-rigs.krminer.com/ : every payout address with
 its rigs, and under an address the device table of each rig. A pool that lists its rigs itself sends the list
-what it measured, and the miner then reports nothing. At any other pool the miner reports itself to the list
-once a minute:
+what it measured, and the miner then reports nothing. At any other pool, and at a node of your own, the
+miner reports itself to the list once a minute:
 
 - the payout address and the worker name of the pool login (`-u`),
 - the miner version,

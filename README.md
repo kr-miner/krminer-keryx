@@ -28,8 +28,8 @@ model of each GPU (see [Models](#models)). Windows also needs the Microsoft Visu
 
 1. Extract `krminer-keryx-<version>.tar.gz` and keep its files together: the miner loads `libkeryx-llama.so`
    and the CUDA libraries from its own folder. The executable includes the protected PoM kernel.
-2. Set the pool, ADDRESS and WORKER in `start_keryx.sh` and run it, or run
-   `./krminer-keryx -o stratum+tcp://POOL:PORT -u keryx:ADDRESS.WORKER`.
+2. Set ADDRESS and WORKER (and the pool, for another than the one it names) in `start_keryx.sh` and run it,
+   or run `./krminer-keryx -o stratum+ssl://POOL:PORT -u keryx:ADDRESS.WORKER`.
 
 **HiveOS** (flight sheet, miner `Custom`)
 
@@ -38,7 +38,7 @@ model of each GPU (see [Models](#models)). Windows also needs the Microsoft Visu
 | Installation URL | `https://github.com/kr-miner/krminer-keryx/releases/download/<version>/krminer-keryx-<version>.tar.gz` |
 | Hash algorithm | `keryxhash` |
 | Wallet and worker template | `keryx:ADDRESS.%WORKER_NAME%` |
-| Pool URL | `POOL:PORT` |
+| Pool URL | `stratum+ssl://POOL:PORT` (TLS), or `POOL:PORT` for a pool without TLS |
 | Pass | `x` |
 | Extra config arguments | [options](#options), for example `--tier light` or `--models-dir /path/with/room` |
 
@@ -46,11 +46,21 @@ model of each GPU (see [Models](#models)). Windows also needs the Microsoft Visu
 
 1. Unzip `krminer-keryx-<version>-win64.zip` and keep its files together. The miner loads `keryx-llama.dll`,
    `cublas64_12.dll` and `cublasLt64_12.dll` from its own folder.
-2. Set the pool, ADDRESS and WORKER in `start_keryx.bat` and run it, or run
-   `krminer-keryx.exe -o stratum+tcp://POOL:PORT -u keryx:ADDRESS.WORKER`.
+2. Set ADDRESS and WORKER (and the pool, for another than the one it names) in `start_keryx.bat` and run it,
+   or run `krminer-keryx.exe -o stratum+ssl://POOL:PORT -u keryx:ADDRESS.WORKER`.
 
 On the first start each GPU's model is downloaded into `models` next to the miner and verified; mining starts
 once it is ready.
+
+## Pools
+
+The miner speaks stratum to a pool, over TLS (`-o stratum+ssl://POOL:PORT`) or plain TCP
+(`-o stratum+tcp://POOL:PORT`). The start scripts name Cryo Pool, `stratum+ssl://krx.cryo-pool.com:5555`,
+which takes this miner. A pool that admits miners by name may refuse the login; the miner then prints the
+pool's reason and tries again.
+
+A TLS pool's certificate is checked. One that does not pass (a self-signed certificate) gets a warning and is
+used unchecked; `--no-strict-ssl` skips the check.
 
 ## Models
 
@@ -88,14 +98,15 @@ The names from `ultra` up changed with this lineup, which adds the 48 GB class: 
 ## Options
 
 ```
-krminer-keryx -o stratum+tcp://POOL:PORT -u keryx:ADDRESS.WORKER [options]
+krminer-keryx -o stratum+ssl://POOL:PORT -u keryx:ADDRESS.WORKER [options]
 ```
 
 | Option | Meaning |
 |---|---|
-| `-o`, `--url` | Pool URL (`stratum+tcp://`) |
+| `-o`, `--url` | Pool URL: `stratum+ssl://POOL:PORT` (TLS) or `stratum+tcp://POOL:PORT` |
 | `-u`, `--user` | `keryx:ADDRESS.WORKER` |
 | `-p`, `--pass` | Pool password (default `x`) |
+| `--no-strict-ssl` | Do not check the certificate of a `stratum+ssl://` pool (see [Pools](#pools)) |
 | `-d`, `--gpu-list` | GPU IDs in PCI bus order as nvidia-smi shows them, e.g. `0,2` (default: all) |
 | `--tier` | `auto` (default: the largest model each GPU holds) or the highest tier (see [Models](#models)) |
 | `--models-dir` | Where models are stored (default `models` next to the miner) |
@@ -114,7 +125,7 @@ krminer-keryx is free: it takes no fee and has no time limit.
 The rigs that run it show on a public rig list, https://keryx-rigs.krminer.com/ : every payout address with
 its rigs, and under an address the device table of each rig. A pool that lists its rigs itself sends the list
 what it measured, and the miner then reports nothing. At any other pool the miner reports itself to the list
-with every device table it prints, every 30 seconds:
+once a minute:
 
 - the payout address and the worker name of the pool login (`-u`),
 - the miner version,

@@ -82,6 +82,10 @@ claims it, which the miner does by itself while it runs. The miner also answers 
 sends to its key. A request left unanswered, which a miner stopped within minutes of its last block can
 cause, costs part of that escrow.
 
+To stop without that risk, put an empty file named `drain` next to the miner (`touch drain`) while it mines:
+it stops mining, stays connected and keeps answering. After ten minutes no request goes to its key any more
+and the miner can be stopped. Remove the file before the next start.
+
 ## Models
 
 Each GPU mines the largest model its memory holds (`--tier auto`, the default): an 8 GB card mines

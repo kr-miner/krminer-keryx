@@ -79,12 +79,27 @@ The chain asks every miner for an escrow key that the wallet of the payout addre
 The key, the cert and the miner's journals are in the folder `node` next to the miner (`--node-dir` names
 another). Keep that folder: a fifth of each block's reward is held in escrow for about 22 hours, and the key
 claims it, which the miner does by itself while it runs. The miner also answers the AI requests the chain
-sends to its key. A request left unanswered, which a miner stopped within minutes of its last block can
-cause, costs part of that escrow.
+sends to its key. A request left unanswered costs part of that escrow: see
+[Stopping without missing an AI request](#stopping-without-missing-an-ai-request).
 
-To stop without that risk, put an empty file named `drain` next to the miner (`touch drain`) while it mines:
-it stops mining, stays connected and keeps answering. After ten minutes no request goes to its key any more
-and the miner can be stopped. Remove the file before the next start.
+## Stopping without missing an AI request
+
+The chain sends AI requests to the escrow key that mined a block, for ten minutes after that key's last block
+of a model tier, and a request nobody answers costs the key part of its escrow. A miner that is simply
+stopped can leave such a request unanswered. At a node of your own the key is the miner's. At a pool the key
+is the pool's, and it matters when the rig is the pool's only one of its tier.
+
+To stop without that, put an empty file named `drain` next to the miner while it runs:
+
+| System | Command |
+|---|---|
+| Linux | `touch drain` in the miner's folder |
+| HiveOS | `touch /hive/miners/custom/krminer-keryx/drain` |
+| Windows | `type nul > drain` in a Command Prompt in the miner's folder (the name has no extension) |
+
+Within a few seconds the miner stops mining, stays connected and keeps answering; its log says
+`Drain file found`. Ten minutes later no request comes for it any more and it can be stopped. Remove the
+file before the next start; removing it while the miner runs resumes mining.
 
 ## Models
 

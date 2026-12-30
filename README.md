@@ -163,7 +163,7 @@ krminer-keryx -o stratum+ssl://POOL:PORT -u keryx:ADDRESS.WORKER [options]
 
 krminer-keryx is free: it takes no fee and has no time limit.
 
-The rigs that run it show on a public rig list, https://keryx-rigs.krminer.com/ : every payout address with
+The rigs that run it show on a public rig list, https://keryx.krminer.com/ : every payout address with
 its rigs, and under an address the device table of each rig. A pool that lists its rigs itself sends the list
 what it measured, and the miner then reports nothing. At any other pool, and at a node of your own, the
 miner reports itself to the list once a minute:

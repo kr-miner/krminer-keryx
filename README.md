@@ -84,7 +84,7 @@ sends to its key. A request left unanswered costs part of that escrow: see
 
 ## Stopping without missing an AI request
 
-The chain sends AI requests to the escrow key that mined a block, for ten minutes after that key's last block
+The chain sends AI requests to the escrow key that mined a block, for five minutes after that key's last block
 of a model tier, and a request nobody answers costs the key part of its escrow. A miner that is simply
 stopped can leave such a request unanswered. At a node of your own the key is the miner's. At a pool the key
 is the pool's, and it matters when the rig is the pool's only one of its tier.
@@ -98,8 +98,18 @@ To stop without that, put an empty file named `drain` next to the miner while it
 | Windows | `type nul > drain` in a Command Prompt in the miner's folder (the name has no extension) |
 
 Within a few seconds the miner stops mining, stays connected and keeps answering; its log says
-`Drain file found`. Ten minutes later no request comes for it any more and it can be stopped. Remove the
-file before the next start; removing it while the miner runs resumes mining.
+`Drain file found`. Five and a half minutes later no request comes for it any more: the miner removes the
+file and exits by itself (`Drain over`). It stays longer only while a request or its audit is under way,
+until five minutes have passed without any. Removing the file before that resumes mining.
+
+The file is gone when the miner exits, so the next start mines again. The miner exits with code 0, and
+what started it decides whether it comes back:
+
+| Started by | After a drain |
+|---|---|
+| HiveOS | Stays off: the package stops the miner as `miner stop` does. Start it from Hive to mine again. With other miners in the flight sheet it waits in its screen instead; restart the miners in Hive |
+| A service that restarts on failure (systemd `Restart=on-failure`, Docker `on-failure`) | Stays off |
+| Anything that restarts it whatever the exit code (systemd `Restart=always`, a loop in a script) | Starts and mines again: stop it there first if the rig is to stay off |
 
 ## Models
 
